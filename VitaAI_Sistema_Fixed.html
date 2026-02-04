@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<title>VitaAI – Sistem Mjekësor me AI për Spitale</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10a37f">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#020617;
+  --glass:rgba(255,255,255,.06);
+  --border:rgba(255,255,255,.12);
+  --accent:#10a37f;
+  --accent-red:#ef4444;
+  --text:#e5e7eb;
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  font-family:Inter,sans-serif;
+  background:#020617;
+  background:radial-gradient(circle at top,#1e3a8a,#1e293b,#020617);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+input,textarea,button,select{
+  width:100%;
+  padding:0.9rem;
+  margin-bottom:0.8rem;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:rgba(2,6,23,0.8);
+  color:var(--text);
+  font-size:16px;
+  font-family:inherit;
+  transition:all 0.3s ease;
+}
+
+input:focus,textarea:focus,select:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(16,163,127,0.2);
+}
+
+button{
+  background:var(--accent);
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform 0.2s, background 0.3s;
+}
+
+button:hover{
+  background:#0d8a6a;
+}
+
+button:active{
+  transform:scale(0.98);
+}
+
+button:disabled{
+  opacity:0.5;
+  cursor:not-allowed;
+}
+
+.btn-danger{
+  background:var(--accent-red);
+}
+
+.btn-danger:hover{
+  background:#dc2626;
+}
+
+/* SUCCESS NOTIFICATION */
+.success-notification{
+  position:fixed;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%) translateY(-100px);
+  background:linear-gradient(135deg, #10a37f, #0d8a6a);
+  color:white;
+  padding:1rem 2rem;
+  border-radius:12px;
+  box-shadow:0 10px 40px rgba(16,163,127,0.4);
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  gap:0.8rem;
+  font-weight:600;
+  animation:slideDown 0.5s ease forwards;
+  max-width:90%;
+}
+
+.success-notification.hide{
+  animation:slideUp 0.5s ease forwards;
+}
+
+@keyframes slideDown{
+  to{transform:translateX(-50%) translateY(0)}
+}
+
+@keyframes slideUp{
+  from{transform:translateX(-50%) translateY(0)}
+  to{transform:translateX(-50%) translateY(-100px)}
+}
+
+.success-icon{
+  font-size:1.5rem;
+}
+
+/* LOGIN PAGE */
+#loginPage{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  overflow:auto;
+}
+
+.login-header{
+  padding:2rem 1.5rem 1.5rem 1.5rem;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,.03);
+}
+
+.login-header h2{
+  margin:0;
+  font-size:1.8rem;
+  background:linear-gradient(135deg,#10a37f,#0ea5e9);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.login-header p{
+  margin:0.5rem 0 0 0;
+  opacity:0.7;
+  font-size:0.95rem;
+}
+
+/* RRETH VitaAI Section */
+.about-vitaai{
+  background:linear-gradient(135deg, rgba(16,163,127,0.15), rgba(14,165,233,0.15));
+  border:1px solid rgba(16,163,127,0.3);
+  border-radius:16px;
+  padding:1.5rem;
+  margin:1.5rem;
+  animation:slideInDown 0.6s ease;
+}
+
+.about-vitaai h3{
+  margin:0 0 1rem 0;
+  color:#fff;
+  font-size:1.3rem;
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+}
+
+.about-vitaai p{
+  margin:0.8rem 0;
+  line-height:1.6;
+  opacity:0.9;
+}
+
+.robot-info{
+  background:rgba(14,165,233,0.1);
+  border:1px solid rgba(14,165,233,0.3);
+  border-radius:12px;
+  padding:1rem;
+  margin:1rem 0;
+}
+
+.robot-info h4{
+  color:#0ea5e9;
+  margin:0 0 0.5rem 0;
+  font-size:1rem;
+}
+
+.team-section{
+  margin-top:1.2rem;
+  padding-top:1.2rem;
+  border-top:1px solid rgba(255,255,255,0.1);
+}
+
+.team-section h4{
+  color:var(--accent);
+  margin:0 0 0.8rem 0;
+  font-size:1.1rem;
+}
+
+.team-members{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.5rem;
+  margin-top:0.8rem;
+}
+
+.team-member{
+  background:rgba(255,255,255,0.08);
+  padding:0.5rem 1rem;
+  border-radius:8px;
+  font-size:0.9rem;
+  border:1px solid rgba(16,163,127,0.2);
+}
+
+@keyframes slideInDown{
+  from{opacity:0;transform:translateY(-20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.login-tabs{
+  display:flex;
+  border-bottom:1px solid var(--border);
+  background:rgba(2,6,23,0.5);
+}
+
+.tab{
+  flex:1;
+  padding:1rem;
+  text-align:center;
+  cursor:pointer;
+  border-bottom:3px solid transparent;
+  transition:all 0.3s;
+  font-weight:600;
+  font-size:0.95rem;
+  background:transparent;
+  margin:0;
+}
+
+.tab:hover{
+  background:rgba(255,255,255,.03);
+}
+
+.tab.active{
+  border-bottom-color:var(--accent);
+  color:var(--accent);
+  background:rgba(16,163,127,0.1);
+}
+
+.login-content{
+  flex:1;
+  overflow-y:auto;
+  padding:1.5rem;
+  max-width:600px;
+  margin:0 auto;
+  width:100%;
+}
+
+.tab-panel{
+  display:none;
+  animation:fadeIn 0.3s ease;
+}
+
+.tab-panel.active{
+  display:block;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.patient-card{
+  padding:1.2rem;
+  margin-bottom:1rem;
+  border-radius:12px;
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border);
+  cursor:pointer;
+  transition:all 0.3s;
+}
+
+.patient-card:hover{
+  background:rgba(255,255,255,.08);
+  transform:translateX(5px);
+  border-color:var(--accent);
+}
+
+.patient-card.active{
+  background:rgba(16,163,127,0.15);
+  border-color:var(--accent);
+  box-shadow:0 0 20px rgba(16,163,127,0.3);
+}
+
+.patient-card.newly-added{
+  animation:highlightNew 1s ease;
+}
+
+@keyframes highlightNew{
+  0%, 100%{
+    background:rgba(255,255,255,.05);
+    transform:scale(1);
+  }
+  50%{
+    background:rgba(16,163,127,0.3);
+    transform:scale(1.02);
+  }
+}
+
+tr.newly-added {
+  animation:highlightNew 1s ease;
+}
+
+.patient-name{
+  font-weight:600;
+  font-size:1.1rem;
+  margin-bottom:0.4rem;
+  color:#fff;
+}
+
+.patient-diag{
+  font-size:0.9rem;
+  opacity:0.8;
+  margin-bottom:0.4rem;
+}
+
+.patient-date{
+  font-size:0.8rem;
+  opacity:0.6;
+}
+
+.patient-id{
+  font-size:0.75rem;
+  opacity:0.5;
+  font-family:monospace;
+}
+
+/* APP */
+#app{
+  display:none;
+  flex-direction:column;
+  min-height:100vh;
+}
+
+/* STAFF PANEL */
+#staffPanel{
+  display:none;
+  flex-direction:column;
+  min-height:100vh;
+}
+
+.mobile-header{
+  padding:1rem;
+  background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.menu-btn{
+  background:rgba(16,163,127,0.2);
+  border:1px solid var(--accent);
+  font-size:1.3rem;
+  padding:0.5rem 0.8rem;
+  margin:0;
+  width:auto;
+  cursor:pointer;
+  border-radius:8px;
+}
+
+.header-title{
+  flex:1;
+  text-align:center;
+  font-weight:600;
+  font-size:1.1rem;
+}
+
+/* Sidebar */
+.sidebar-overlay{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:rgba(0,0,0,0.8);
+  z-index:100;
+  display:none;
+}
+
+.sidebar-overlay.active{
+  display:block;
+}
+
+.sidebar{
+  position:fixed;
+  top:0;
+  left:-300px;
+  width:300px;
+  height:100vh;
+  background:linear-gradient(180deg,#1e293b,#020617);
+  border-right:1px solid var(--border);
+  z-index:101;
+  transition:left 0.3s ease;
+  overflow-y:auto;
+  padding:1rem;
+  box-shadow:2px 0 20px rgba(0,0,0,0.5);
+}
+
+.sidebar.open{
+  left:0;
+}
+
+.sidebar-header{
+  padding:1rem;
+  border-bottom:1px solid var(--border);
+  margin-bottom:1rem;
+}
+
+.sidebar-header h3{
+  margin:0 0 0.5rem 0;
+  color:var(--accent);
+  font-size:1.2rem;
+}
+
+.sidebar-header p{
+  margin:0;
+  opacity:0.7;
+  font-size:0.9rem;
+}
+
+.menu-item{
+  padding:1rem;
+  margin:0.5rem 0;
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border);
+  border-radius:8px;
+  cursor:pointer;
+  transition:all 0.3s;
+  width:100%;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:0.8rem;
+}
+
+.menu-item:hover{
+  background:rgba(16,163,127,0.15);
+  border-color:var(--accent);
+}
+
+.menu-item-icon{
+  font-size:1.5rem;
+}
+
+/* DOCTOR INFO CARD */
+.doctor-info-card{
+  background:linear-gradient(135deg, rgba(16,163,127,0.15), rgba(14,165,233,0.1));
+  border:1px solid rgba(16,163,127,0.3);
+  border-radius:12px;
+  padding:1.5rem;
+  margin:1rem 1rem 1.5rem 1rem;
+}
+
+.doctor-header{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin-bottom:1rem;
+  padding-bottom:1rem;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.doctor-avatar{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:linear-gradient(135deg, #10a37f, #0ea5e9);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.8rem;
+  flex-shrink:0;
+}
+
+.doctor-main-info h3{
+  margin:0 0 0.3rem 0;
+  color:#fff;
+  font-size:1.2rem;
+}
+
+.doctor-role{
+  color:var(--accent);
+  font-size:0.9rem;
+  font-weight:600;
+}
+
+.doctor-details{
+  display:grid;
+  gap:0.8rem;
+}
+
+.doctor-detail-item{
+  display:flex;
+  align-items:flex-start;
+  gap:0.8rem;
+  padding:0.8rem;
+  background:rgba(255,255,255,0.05);
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.1);
+}
+
+.detail-icon{
+  font-size:1.2rem;
+  flex-shrink:0;
+  margin-top:0.1rem;
+}
+
+.detail-content{
+  flex:1;
+}
+
+.detail-label{
+  font-size:0.75rem;
+  opacity:0.6;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  margin-bottom:0.2rem;
+}
+
+.detail-value{
+  font-size:0.95rem;
+  color:#fff;
+  font-weight:500;
+}
+
+.main-content{
+  flex:1;
+  overflow-y:auto;
+  padding:1.5rem;
+}
+
+.section{
+  display:none;
+}
+
+.section.active{
+  display:block;
+  animation:fadeIn 0.3s ease;
+}
+
+.card{
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1.5rem;
+  margin-bottom:1.5rem;
+}
+
+.card h3{
+  margin:0 0 1rem 0;
+  color:var(--accent);
+  font-size:1.2rem;
+}
+
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:1rem;
+  margin-bottom:1.5rem;
+}
+
+.stat-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1rem;
+  text-align:center;
+}
+
+.stat-value{
+  font-size:2rem;
+  font-weight:700;
+  color:var(--accent);
+  margin:0.5rem 0;
+}
+
+.stat-label{
+  font-size:0.85rem;
+  opacity:0.7;
+}
+
+.form-group{
+  margin-bottom:1rem;
+}
+
+.form-group label{
+  display:block;
+  margin-bottom:0.5rem;
+  font-weight:600;
+  color:var(--accent);
+}
+
+.form-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1rem;
+}
+
+@media (max-width:600px){
+  .form-row{
+    grid-template-columns:1fr;
+  }
+}
+
+/* Chat Interface */
+.chat-container{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.chat-messages{
+  flex:1;
+  overflow-y:auto;
+  padding:1.5rem;
+  scroll-behavior:smooth;
+}
+
+.message{
+  margin-bottom:1.2rem;
+  animation:slideIn 0.3s ease;
+}
+
+@keyframes slideIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.message.user .bubble{
+  background:linear-gradient(135deg,#10a37f,#0d8a6a);
+  color:#fff;
+  margin-left:auto;
+  max-width:85%;
+  border-radius:18px 18px 4px 18px;
+}
+
+.message.vitaai .bubble{
+  background:rgba(255,255,255,.08);
+  border:1px solid var(--border);
+  color:var(--text);
+  max-width:85%;
+  border-radius:18px 18px 18px 4px;
+}
+
+.bubble{
+  padding:1rem 1.2rem;
+  line-height:1.6;
+  word-wrap:break-word;
+}
+
+.message.thinking .bubble{
+  opacity:0.6;
+  font-style:italic;
+}
+
+.chat-input-area{
+  padding:1rem;
+  background:rgba(255,255,255,.03);
+  border-top:1px solid var(--border);
+}
+
+.input-wrapper{
+  display:flex;
+  gap:0.8rem;
+  align-items:flex-end;
+}
+
+.input-wrapper textarea{
+  flex:1;
+  resize:none;
+  min-height:50px;
+  max-height:120px;
+  margin:0;
+}
+
+.input-wrapper button{
+  width:auto;
+  margin:0;
+  padding:0.9rem 1.5rem;
+}
+
+/* Medical Boxes */
+.treatment-box,.warning-box,.info-box{
+  padding:1rem;
+  border-radius:8px;
+  margin:0.8rem 0;
+  border-left:4px solid;
+}
+
+.treatment-box{
+  background:rgba(16,163,127,0.1);
+  border-left-color:#10a37f;
+}
+
+.warning-box{
+  background:rgba(239,68,68,0.1);
+  border-left-color:#ef4444;
+}
+
+.info-box{
+  background:rgba(59,130,246,0.1);
+  border-left-color:#3b82f6;
+}
+
+.history-sidebar{
+  background:rgba(255,255,255,.03);
+  border-left:1px solid var(--border);
+  padding:1rem;
+  max-height:300px;
+  overflow-y:auto;
+}
+
+.history-item{
+  padding:0.8rem;
+  margin-bottom:0.5rem;
+  background:rgba(255,255,255,.05);
+  border-radius:8px;
+  font-size:0.85rem;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+
+.history-item:hover{
+  background:rgba(16,163,127,0.15);
+}
+
+/* Table */
+.data-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:1rem;
+}
+
+.data-table th,.data-table td{
+  padding:1rem;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+}
+
+.data-table th{
+  background:rgba(16,163,127,0.1);
+  color:var(--accent);
+  font-weight:600;
+}
+
+.data-table tr:hover{
+  background:rgba(255,255,255,0.03);
+}
+
+.action-btn{
+  padding:0.5rem 1rem;
+  margin:0 0.2rem;
+  width:auto;
+  font-size:0.85rem;
+}
+
+.badge{
+  display:inline-block;
+  padding:0.3rem 0.8rem;
+  border-radius:20px;
+  font-size:0.75rem;
+  font-weight:600;
+}
+
+.badge-success{
+  background:rgba(16,163,127,0.2);
+  color:#10a37f;
+}
+
+.badge-warning{
+  background:rgba(251,191,36,0.2);
+  color:#fbbf24;
+}
+
+.badge-danger{
+  background:rgba(239,68,68,0.2);
+  color:#ef4444;
+}
+
+/* Search Bar */
+.search-bar{
+  position:relative;
+  margin-bottom:1rem;
+}
+
+.search-bar input{
+  padding-left:3rem;
+}
+
+.search-icon{
+  position:absolute;
+  left:1rem;
+  top:50%;
+  transform:translateY(-50%);
+  opacity:0.5;
+  font-size:1.2rem;
+}
+
+.empty-state{
+  text-align:center;
+  padding:3rem 1rem;
+  opacity:0.5;
+}
+
+.empty-state-icon{
+  font-size:3rem;
+  margin-bottom:1rem;
+}
+</style>
+
+</head>
+<body>
+
+<!-- SUCCESS NOTIFICATION -->
+<div id="successNotification" class="success-notification" style="display:none;">
+  <span class="success-icon">✅</span>
+  <span id="successMessage">Veprimi u krye me sukses!</span>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-header">
+    <h2>🩺 VitaAI</h2>
+    <p>Sistem Inteligjent Mjekësor për Spitale</p>
+  </div>
+  
+  <!-- RRETH VitaAI -->
+  <div class="about-vitaai">
+    <h3>🤖 Rreth VitaAI</h3>
+    <p><strong>VitaAI</strong> është një sistem inteligjent mjekësor i krijuar veçanërisht për pacientët në spitale. Ky sistem është i integruar në një robot mjekësor që ndihmon pacientët 24/7 me këshilla, monitorim shëndetësor dhe mbështetje të menjëhershme.</p>
+    
+    <div class="robot-info">
+      <h4>🤖 Veçoritë e Robotit VitaAI:</h4>
+      <p>• Asistent virtual i disponueshëm çdo kohë<br>
+      • Monitorim konstant të shenjave vitale<br>
+      • Këshilla të personalizuara mjekësore<br>
+      • Komunikim në gjuhën shqipe<br>
+      • Ndërlidhje me stafin mjekësor<br>
+      • Regjistrim automatik të historikut shëndetësor</p>
+    </div>
+    
+    <div class="team-section">
+      <h4>👥 Ekipi Krijues</h4>
+      <p>VitaAI u krijua nga 5 nxënës të talentuar të <strong>Gjimnazit "Asim Zeneli"</strong>:</p>
+      <div class="team-members">
+        <div class="team-member">🎓 Flavio Ziaj</div>
+        <div class="team-member">🎓 Daniel Kore</div>
+        <div class="team-member">🎓 Nikola Golemi</div>
+        <div class="team-member">🎓 Dhimiter Muço</div>
+        <div class="team-member">🎓 Ajla Satrafili</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- TABS -->
+  <div class="login-tabs">
+    <button class="tab active" onclick="switchTab('patient')">👤 Pacient</button>
+    <button class="tab" onclick="switchTab('staff')">👨‍⚕️ Stafi</button>
+  </div>
+  
+  <div class="login-content">
+    <!-- PATIENT LOGIN -->
+    <div id="patientTab" class="tab-panel active">
+      <h3 style="margin-top:0;color:var(--accent)">Identifikimi i Pacientit</h3>
+      <p style="opacity:0.8;margin-bottom:1.5rem">Zgjidhni profilin tuaj ose regjistrohu si pacient i ri:</p>
+      
+      <div id="patientList"></div>
+      
+      <div style="text-align:center;margin-top:1.5rem;opacity:0.6">
+        <small>Nëse jeni pacient i ri, kërkoni nga stafi të ju regjistrojë</small>
+      </div>
+    </div>
+    
+    <!-- STAFF LOGIN -->
+    <div id="staffTab" class="tab-panel">
+      <h3 style="margin-top:0;color:var(--accent)">Hyrje për Stafin Mjekësor</h3>
+      <form onsubmit="staffLogin(event)">
+        <input type="text" id="staffUsername" placeholder="👤 Emri i përdoruesit" required>
+        <input type="password" id="staffPassword" placeholder="🔒 Fjalëkalimi" required>
+        <button type="submit">🔐 Hyr në Panel</button>
+      </form>
+      <p style="text-align:center;opacity:0.6;margin-top:1rem">
+        <small>Demo: admin / admin123</small>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT APP -->
+<div id="app">
+  <div class="mobile-header">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="header-title">💬 VitaAI Chat</div>
+    <button class="menu-btn" onclick="logout()">🚪</button>
+  </div>
+  
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+  
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>🏥 VitaAI</h3>
+      <p id="patientInfo"></p>
+    </div>
+    
+    <button class="menu-item" onclick="showSection('chat')">
+      <span class="menu-item-icon">💬</span>
+      <span>Chat me VitaAI</span>
+    </button>
+    
+    <button class="menu-item" onclick="showSection('profile')">
+      <span class="menu-item-icon">👤</span>
+      <span>Profili Im</span>
+    </button>
+    
+    <button class="menu-item" onclick="showSection('symptoms')">
+      <span class="menu-item-icon">🩺</span>
+      <span>Simptoma & Këshilla</span>
+    </button>
+    
+    <button class="menu-item" onclick="showSection('history')">
+      <span class="menu-item-icon">📋</span>
+      <span>Historiku</span>
+    </button>
+    
+    <button class="menu-item" onclick="clearHistory()">
+      <span class="menu-item-icon">🗑️</span>
+      <span>Pastro Historikun</span>
+    </button>
+  </div>
+  
+  <div class="main-content">
+    <!-- CHAT SECTION -->
+    <div id="chatSection" class="section active">
+      <div class="chat-container">
+        <div class="chat-messages" id="chat"></div>
+        <div class="chat-input-area">
+          <div class="input-wrapper">
+            <textarea id="userInput" placeholder="Shkruani simptomat ose pyetjet tuaja..." rows="2"></textarea>
+            <button id="sendBtn" onclick="sendMessage()">📤 Dërgo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- PROFILE SECTION -->
+    <div id="profileSection" class="section">
+      <div class="card">
+        <h3>👤 Informacioni Personal</h3>
+        <div id="profileDetails"></div>
+      </div>
+    </div>
+    
+    <!-- SYMPTOMS GUIDE -->
+    <div id="symptomsSection" class="section">
+      <div class="card">
+        <h3>🩺 Udhëzues i Simptomave</h3>
+        <p>Klikoni në një simptomë për të marrë informacion të detajuar:</p>
+        <div id="symptomsList"></div>
+      </div>
+    </div>
+    
+    <!-- HISTORY SECTION -->
+    <div id="historySection" class="section">
+      <div class="card">
+        <h3>📋 Historiku i Bisedave</h3>
+        <div id="history"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF PANEL -->
+<div id="staffPanel">
+  <div class="mobile-header">
+    <button class="menu-btn" onclick="toggleStaffSidebar()">☰</button>
+    <div class="header-title">👨‍⚕️ Panel i Stafit</div>
+    <button class="menu-btn" onclick="staffLogout()">🚪</button>
+  </div>
+  
+  <div class="sidebar-overlay" id="staffSidebarOverlay" onclick="toggleStaffSidebar()"></div>
+  
+  <div class="sidebar" id="staffSidebar">
+    <div class="sidebar-header">
+      <h3>👨‍⚕️ Panel Mjekësor</h3>
+      <p id="staffInfo"></p>
+    </div>
+    
+    <!-- DOCTOR INFO CARD -->
+    <div class="doctor-info-card">
+      <div class="doctor-header">
+        <div class="doctor-avatar">👨‍⚕️</div>
+        <div class="doctor-main-info">
+          <h3 id="doctorName">Dr. Andi Hoxha</h3>
+          <div class="doctor-role">Mjek i Përgjithshëm</div>
+        </div>
+      </div>
+      
+      <div class="doctor-details">
+        <div class="doctor-detail-item">
+          <span class="detail-icon">🏥</span>
+          <div class="detail-content">
+            <div class="detail-label">Spitali</div>
+            <div class="detail-value">Spitali "Omer Nishani"</div>
+          </div>
+        </div>
+        
+        <div class="doctor-detail-item">
+          <span class="detail-icon">🎓</span>
+          <div class="detail-content">
+            <div class="detail-label">Specializimi</div>
+            <div class="detail-value">Mjekësi e Përgjithshme & Diagnostifikim</div>
+          </div>
+        </div>
+        
+        <div class="doctor-detail-item">
+          <span class="detail-icon">📅</span>
+          <div class="detail-content">
+            <div class="detail-label">Përvojë</div>
+            <div class="detail-value">12 vjet eksperiencë klinike</div>
+          </div>
+        </div>
+        
+        <div class="doctor-detail-item">
+          <span class="detail-icon">📧</span>
+          <div class="detail-content">
+            <div class="detail-label">Email</div>
+            <div class="detail-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f091de989f889891b083809984919c99de919c">[email&#160;protected]</a></div>
+          </div>
+        </div>
+        
+        <div class="doctor-detail-item">
+          <span class="detail-icon">📞</span>
+          <div class="detail-content">
+            <div class="detail-label">Telefon</div>
+            <div class="detail-value">+355 69 123 4567</div>
+          </div>
+        </div>
+        
+        <div class="doctor-detail-item">
+          <span class="detail-icon">🏆</span>
+          <div class="detail-content">
+            <div class="detail-label">Licensa</div>
+            <div class="detail-value">AL-MED-2012-4589</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <button class="menu-item" onclick="showStaffSection('dashboard')">
+      <span class="menu-item-icon">📊</span>
+      <span>Dashboard</span>
+    </button>
+    
+    <button class="menu-item" onclick="showStaffSection('patients')">
+      <span class="menu-item-icon">👥</span>
+      <span>Pacientët</span>
+    </button>
+    
+    <button class="menu-item" onclick="showStaffSection('register')">
+      <span class="menu-item-icon">➕</span>
+      <span>Regjistro Pacient</span>
+    </button>
+    
+    <button class="menu-item" onclick="showStaffSection('records')">
+      <span class="menu-item-icon">📝</span>
+      <span>Kartelat Mjekësore</span>
+    </button>
+  </div>
+  
+  <div class="main-content">
+    <!-- DASHBOARD -->
+    <div id="dashboardSection" class="section active">
+      <h2 style="margin-top:0;color:var(--accent)">📊 Dashboard</h2>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Pacientë Aktivë</div>
+          <div class="stat-value" id="totalPatients">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sot</div>
+          <div class="stat-value" id="todayPatients">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Të Rëndë</div>
+          <div class="stat-value" id="criticalPatients">0</div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h3>📋 Aktiviteti i Fundit</h3>
+        <div id="recentActivity"></div>
+      </div>
+    </div>
+    
+    <!-- PATIENTS LIST -->
+    <div id="patientsSection" class="section">
+      <h2 style="margin-top:0;color:var(--accent)">👥 Lista e Pacientëve</h2>
+      
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="patientSearch" placeholder="Kërko pacient..." oninput="searchPatients()">
+      </div>
+      
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Emri</th>
+              <th>Diagnoza</th>
+              <th>Data</th>
+              <th>Statusi</th>
+              <th>Veprime</th>
+            </tr>
+          </thead>
+          <tbody id="patientsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- REGISTER PATIENT -->
+    <div id="registerSection" class="section">
+      <h2 style="margin-top:0;color:var(--accent)">➕ Regjistro Pacient të Ri</h2>
+      
+      <div class="card">
+        <form onsubmit="registerNewPatient(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Emri</label>
+              <input type="text" id="newPatientName" required>
+            </div>
+            <div class="form-group">
+              <label>Mbiemri</label>
+              <input type="text" id="newPatientSurname" required>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mosha</label>
+              <input type="number" id="newPatientAge" min="0" max="150" required>
+            </div>
+            <div class="form-group">
+              <label>Gjinia</label>
+              <select id="newPatientGender" required>
+                <option value="">Zgjidhni...</option>
+                <option value="Mashkull">Mashkull</option>
+                <option value="Femër">Femër</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Numri i Dhomës</label>
+            <input type="text" id="newPatientRoom" placeholder="p.sh. 301A">
+          </div>
+          
+          <div class="form-group">
+            <label>Diagnoză/Arsyeja e Pranimit</label>
+            <textarea id="newPatientDiagnosis" rows="3" placeholder="Shkruani diagnozën kryesore ose arsyen e pranimit..." required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label>Prioriteti</label>
+            <select id="newPatientPriority" required>
+              <option value="normal">Normal</option>
+              <option value="medium">Mesatar</option>
+              <option value="high">I Lartë</option>
+              <option value="critical">Kritik</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Shënime Mjekësore</label>
+            <textarea id="newPatientNotes" rows="4" placeholder="Shënime shtesë, alergjitë, ilaçe aktuale, etj..."></textarea>
+          </div>
+          
+          <button type="submit">✅ Regjistro Pacientin</button>
+        </form>
+      </div>
+    </div>
+    
+    <!-- MEDICAL RECORDS -->
+    <div id="recordsSection" class="section">
+      <h2 style="margin-top:0;color:var(--accent)">📝 Kartelat Mjekësore</h2>
+      
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="recordSearch" placeholder="Kërko kartela..." oninput="searchRecords()">
+      </div>
+      
+      <div id="recordsList"></div>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ========== GLOBAL VARIABLES ==========
+let patients = [];
+let conversationHistory = [];
+let lastSymptoms = [];
+let askedQuestions = [];
+let messageCount = 0;
+
+// ========== NOTIFICATION SYSTEM ==========
+function showSuccessNotification(message) {
+  const notification = document.getElementById('successNotification');
+  const messageEl = document.getElementById('successMessage');
+  
+  messageEl.textContent = message;
+  notification.style.display = 'flex';
+  notification.classList.remove('hide');
+  
+  setTimeout(() => {
+    notification.classList.add('hide');
+    setTimeout(() => {
+      notification.style.display = 'none';
+    }, 500);
+  }, 3000);
+}
+
+// ========== DATABASE ==========
+const medicalKnowledge = {
+  aboutVitaAI: {
+    purpose: "VitaAI është një sistem inteligjent mjekësor i krijuar posaçërisht për pacientët në spitale. Ky sistem është i integruar në një robot mjekësor që ofron mbështetje 24/7 për pacientët.",
+    robot: "Roboti VitaAI ofron asistencë të vazhdueshme, monitoron shenjat vitale, jep këshilla të personalizuara dhe ndihmon në komunikimin me stafin mjekësor.",
+    features: "✓ Asistent virtual 24/7\n✓ Këshilla mjekësore të personalizuara\n✓ Monitorim i shenjave vitale\n✓ Komunikim në gjuhën shqipe\n✓ Ndërlidhje me stafin mjekësor",
+    creators: {
+      school: "Gjimnazi 'Asim Zeneli'",
+      students: ["Flavio Ziaj", "Daniel Kore", "Nikola Golemi", "Dhimiter Muço", "Ajla Satrafili"]
+    }
+  },
+  
+  symptoms: {
+    'temperaturë': {
+      keywords: ['temperaturë', 'ethe', 'nxehtësi', 'temperature', 'ethet', 'temp'],
+      questions: [
+        'Sa është temperatura juaj saktësisht?',
+        'Prej sa kohësh keni ethe?',
+        'Keni simptoma të tjera si dridhje ose djersitje?'
+      ],
+      treatment: {
+        immediate: [
+          '• Pini shumë lëngje (ujë, lëng frutash, çaj)',
+          '• Pushoni plotësisht',
+          '• Vishuni lehtë',
+          '• Mbani dhomën të freskët (18-20°C)'
+        ],
+        medications: [
+          '• Paracetamol 500mg çdo 6 orë (maks 4g/ditë)',
+          '• Ibuprofen 400mg çdo 8 orë (me ushqim)',
+          '⚠️ MOS përdorni aspirin për fëmijë'
+        ],
+        diet: [
+          '✓ Supë të ngrohta',
+          '✓ Fruta të pasura me C (portokall, kivi)',
+          '✓ Ujë kokosi',
+          '✗ Ushqime të rënda, alkool'
+        ],
+        lifestyle: [
+          '• Bëni kompresa të ftohta në ballë',
+          '• Bëni dush të vakët',
+          '• Monitoroni temperaturën çdo 4 orë'
+        ]
+      },
+      warning: {
+        urgent: [
+          '🚨 Temp mbi 39.5°C për më shumë se 48 orë',
+          '🚨 Konvulsione ose konfuzion',
+          '🚨 Vështirësi në frymëmarrje',
+          '🚨 Dhimbje e fortë gjoksi',
+          '🚨 Bebet nën 3 muaj me temp mbi 38°C'
+        ]
+      },
+      followUp: 'Si ndiheni tani? A ka ndryshuar temperatura?'
+    },
+    
+    'dhimbje koke': {
+      keywords: ['dhimbje koke', 'dhimbje kryet', 'dhimbje koke', 'migrene', 'migrenë', 'koke me dhimbje'],
+      questions: [
+        'Në cilën pjesë të kokës ndiheni dhimbja?',
+        'Sa e fortë është nga 1-10?',
+        'Keni pasur të vjella ose ndjeshmëri ndaj dritës?'
+      ],
+      treatment: {
+        immediate: [
+          '• Shkoni në një dhomë të errët e të qetë',
+          '• Pushoni me sy të mbyllur',
+          '• Aplikoni kompresë të ftohtë në ballë',
+          '• Pini ujë (dehidratimi përkeqëson dhimbjet)'
+        ],
+        medications: [
+          '• Paracetamol 500-1000mg',
+          '• Ibuprofen 400mg',
+          '• Kafeinë (1 filxhan kafe) mund të ndihmojë',
+          '⚠️ Shmangni përdorimin e shpeshtë të dhimbjes'
+        ],
+        lifestyle: [
+          '• Masazh i lehtë në tempuj',
+          '• Ushtrime frymëmarrjeje të thella',
+          '• Shmangni ekranet për 30 min',
+          '• Rregulloni qëndrimin'
+        ],
+        diet: [
+          '✓ Ujë i bollshëm',
+          '✓ Xhenxhefil (çaj)',
+          '✗ Kafeinë e tepërt',
+          '✗ Alkool, ushqime të përpunuara'
+        ]
+      },
+      warning: {
+        urgent: [
+          '🚨 Dhimbje e papritur e fortë (si "shkop")',
+          '🚨 Përcillet me konfuzion, të folur të paqartë',
+          '🚨 Dobësi në një anë të trupit',
+          '🚨 Temperatura e lartë + qafë e ngurtë',
+          '🚨 Ndryshime në shikim'
+        ]
+      },
+      followUp: 'A është lehtësuar dhimbja? Dëshironi të dini për parandalimin?'
+    },
+    
+    'dhimbje barku': {
+      keywords: ['dhimbje barku', 'dhimbje stomaku', 'bark', 'stomak', 'dhimbje abdominale'],
+      questions: [
+        'Në cilën pjesë të barkut keni dhimbje?',
+        'Është dhimbje konstante apo vjen e shkon?',
+        'Keni pasur të vjella, diarre apo konstipacion?'
+      ],
+      treatment: {
+        immediate: [
+          '• Shtrihu në pozicion të rehatshëm',
+          '• Vendos shishe të ngrohtë në bark (jo shumë e nxehtë)',
+          '• Pini pak ujë në gllënjka të vogla',
+          '• Mos hani gjëra të rënda'
+        ],
+        medications: [
+          '• Për gaze: Simethicone',
+          '• Për acid: Antacid (Gaviscon)',
+          '⚠️ MOS merrni ilaçe dhimbje pa u konsultuar',
+          '⚠️ Shmangni aspirinën dhe ibuprofenin'
+        ],
+        diet: [
+          '✓ BRAT diet: Bukë, Oriz, Mollë, Tost',
+          '✓ Çaj kamomili',
+          '✓ Banane',
+          '✗ Qumësht & lëndë yndyrore',
+          '✗ Kafeinë, alkool, mëlmesa',
+          '✗ Ushqime të kripur/pikante'
+        ],
+        lifestyle: [
+          '• Hani porcione të vogla shpesh',
+          '• Mos u shtrini menjëherë pas ngrënies',
+          '• Shmangni rrobat e ngushta',
+          '• Ecni pak për të ndihmuar tretjen'
+        ]
+      },
+      warning: {
+        urgent: [
+          '🚨 Dhimbje e fortë dhe e papritur',
+          '🚨 Barku i fortë/i fryrë shumë',
+          '🚨 Të vjella me gjak ose ngjyrë kafe',
+          '🚨 Jashtëqitje me gjak/ngjyrë të zezë',
+          '🚨 Temperatura + dhimbje',
+          '🚨 Dhimbje që zgjat > 24 orë'
+        ]
+      },
+      followUp: 'Si është dhimbja tani? Keni ngrënë diçka specifike sot?'
+    },
+    
+    'grip': {
+      keywords: ['grip', 'ftohje', 'rrjedhje hunde', 'teshtitje', 'hund', 'gripal'],
+      questions: [
+        'Prej sa ditësh keni simptoma?',
+        'Keni temperaturë?',
+        'Si është ngjyra e sekrecioneve (e qartë, e verdhë, e gjelbër)?'
+      ],
+      treatment: {
+        immediate: [
+          '• Pushim total në shtrat',
+          '• Pini 2-3 litra lëngje në ditë',
+          '• Lani shpesh duart',
+          '• Përdorni shamitë njëpërdorimshe'
+        ],
+        medications: [
+          '• Për temperaturë: Paracetamol',
+          '• Për hunde: Decongestant nasal spray (max 3 ditë)',
+          '• Vitamin C 1000mg/ditë',
+          '• Zinc lozenges',
+          '⚠️ Antibiotiket NUK ndihmojne per grip viral'
+        ],
+        diet: [
+          '✓ Supë pule (vërtet ndihmon!)',
+          '✓ Xhenxhefil + mjaltë + limon',
+          '✓ Hudhra (antimikrobiale)',
+          '✓ Fruta citrike',
+          '✗ Qumësht (mund të rrisë mukusit)'
+        ],
+        lifestyle: [
+          '• Avull me ujë të nxehtë (inhalim)',
+          '• Ngri kokat e krevatit kur flini',
+          '• Përdor humidifikues',
+          '• Gargara me ujë të kripur'
+        ]
+      },
+      warning: {
+        urgent: [
+          '🚨 Temp > 39°C për > 3 ditë',
+          '🚨 Vështirësi në frymëmarrje',
+          '🚨 Dhimbje gjoksi kur frymoni',
+          '🚨 Sekrecione të gjelbra/me gjak',
+          '🚨 Simptomat përkeqësohen pas 5 ditësh'
+        ]
+      },
+      followUp: 'Po përmirësoheni? Dëshironi të dini për parandalimin?'
+    },
+    
+    'kollë': {
+      keywords: ['kollë', 'kolle', 'kollitje', 'kollës'],
+      questions: [
+        'Është kollë e thatë apo me sekrecione?',
+        'Prej sa kohësh keni kollë?',
+        'Përkeqësohet natën?'
+      ],
+      treatment: {
+        immediate: [
+          '• Pini shumë lëngje të ngrohta',
+          '• Përdorni humidifikator',
+          '• Ngri kokat në krevat',
+          '• Shmangni irrituesit (tym, pluhur)'
+        ],
+        medications: [
+          '• Për kollë të thatë: Sirop antitussive',
+          '• Për kollë me sekrecione: Mucolytic/Expectorant',
+          '• Pastile për grykë me mjaltë',
+          '⚠️ MOS jepni mjaltë fëmijëve < 1 vjeç'
+        ],
+        diet: [
+          '✓ Mjaltë + limon në ujë të ngrohtë',
+          '✓ Çaj xhenxhefili',
+          '✓ Ananas (bromeline natyrore)',
+          '✗ Ushqime të ftohta',
+          '✗ Pije gazuara'
+        ],
+        lifestyle: [
+          '• Gargara me ujë të kripur 3x/ditë',
+          '• Thith avull 10-15 min',
+          '• Mos flisni shumë',
+          '• Bëni ushtrime frymëmarrjeje'
+        ]
+      },
+      warning: {
+        urgent: [
+          '🚨 Kollë me gjak',
+          '🚨 Vështirësi e rëndë në frymëmarrje',
+          '🚨 Dhimbje gjoksi',
+          '🚨 Kollë që zgjat > 3 javë',
+          '🚨 Humbje peshe e papritur',
+          '🚨 Kollë me zë "fishkëllimë"'
+        ]
+      },
+      followUp: 'Po ndiheni më mirë? Dëshironi këshilla për gjumë?'
+    },
+    
+    'diarre': {
+      keywords: ['diarre', 'jashtëqitje', 'bark i lirë', 'diarrea'],
+      questions: [
+        'Sa herë në ditë keni jashtëqitje?',
+        'Ka gjak ose mukus?',
+        'Keni ngrënë diçka të pazakontë në 24 orët e fundit?'
+      ],
+      treatment: {
+        immediate: [
+          '• Pini shumë lëngje për rehidrim',
+          '• Zgjidhje elektrolite (ORS)',
+          '• Pushoni zorrët tuaja',
+          '• Lani duart shpesh me sapun'
+        ],
+        medications: [
+          '• Zgjidhje rehidratimi oral (ORS)',
+          '• Loperamide (vetëm për të rritur)',
+          '• Probiotikë',
+          '⚠️ MOS përdorni anti-diarrheal për diarre me gjak',
+          '⚠️ MOS përdorni për fëmijë pa këshillën e mjekut'
+        ],
+        diet: [
+          '✓ Faza 1 (Ditët 1-2): Vetëm lëngje të qarta',
+          '✓ Faza 2: BRAT (Banane, Oriz, Mollë, Tost)',
+          '✓ Patate të ziera, bizele të ziera',
+          '✓ Jogurt me probiotikë',
+          '✗ Qumësht & lëndë yndyrore',
+          '✗ Kafeinë, alkool',
+          '✗ Ushqime me fibra të larta',
+          '✗ Ëmbëlsira dhe ushqime pikante'
+        ],
+        lifestyle: [
+          '• Pushoni sa më shumë',
+          '• Mbani higjienën maksimale',
+          '• Izolohuni nga të tjerët',
+          '• Monitoroni dehidratimin'
+        ]
+      },
+      warning: {
+        urgent: [
+          '🚨 Shenja dehidratimi: gojë e thatë, pak urinë, marrje',
+          '🚨 Gjak në jashtëqitje',
+          '🚨 Temperatura > 39°C',
+          '🚨 Dhimbje e fortë barku',
+          '🚨 Zgjat > 3 ditë',
+          '🚨 Bebet/moshat e vjetra'
+        ]
+      },
+      followUp: 'Sa shpesh keni jashtëqitje sot? Po pini mjaftueshëm ujë?'
+    },
+    
+    'dhimbje fyti': {
+      keywords: ['dhimbje fyti', 'fyt i dhimbur', 'fyt', 'grykë', 'gryka'],
+      questions: [
+        'Sa e fortë është dhimbja kur gëlltitni?',
+        'Keni temperaturë?',
+        'Keni kollë ose rrjedhje hunde gjithashtu?'
+      ],
+      treatment: {
+        immediate: [
+          '• Gargara me ujë të kripur (1 l.ç. në 1 gotë)',
+          '• Thith pastila për grykë',
+          '• Pini lëngje të ngrohta',
+          '• Pushoni zërin'
+        ],
+        medications: [
+          '• Paracetamol/Ibuprofen për dhimbje',
+          '• Pastila me antiseptik lokal',
+          '• Spray për grykë (Strepsils)',
+          '⚠️ Antibiotiket vetëm nëse është bacterial (test)'
+        ],
+        diet: [
+          '✓ Mjaltë + limon në çaj',
+          '✓ Supë të ngrohta',
+          '✓ Akullore/slushi (qetëson)',
+          '✓ Ujë me xhenxhefil',
+          '✗ Ushqime pikante/acide',
+          '✗ Pije të nxehta shumë',
+          '✗ Ushqime të thata/të ashpra'
+        ],
+        lifestyle: [
+          '• Gargara 3-4 herë/ditë',
+          '• Përdor humidifikator',
+          '• MOS duhanpirje',
+          '• Shmang ftohtësinë',
+          '• Fli me kokë të ngritur pak'
+        ]
+      },
+      warning: {
+        urgent: [
+          '🚨 Vështirësi në të gëlltiturat ose frymëmarrje',
+          '🚨 Ënjtje e qafës ose gjuhës',
+          '🚨 Temperaturë > 38.5°C për > 2 ditë',
+          '🚨 Pete të bardha në bajame',
+          '🚨 Dhimbje që zgjat > 1 javë',
+          '🚨 Gjak në pështymë'
+        ]
+      },
+      followUp: 'Po përmirësohet dhimbja? A po gargarisni rregullisht?'
+    },
+    
+    'dhimbje dhëmbësh': {
+      keywords: ['dhimbje dhëmbi', 'dhëmb', 'dhëmbësh', 'dhëmb i dhimbur', 'caries'],
+      questions: [
+        'Cili dhëmb ju dhemb?',
+        'Dhimbja vjen kur hani diçka të ftohtë/të nxehtë?',
+        'Keni ënjtje në mishrat e dhëmbëve?'
+      ],
+      treatment: {
+        immediate: [
+          '• Lani dhëmbët butësisht',
+          '• Përdorni fill dentar me kujdes',
+          '• Kompresë e ftohtë jashtë faqes',
+          '⚠️ JO kompresë e nxehtë!'
+        ],
+        medications: [
+          '• Ibuprofen 400mg çdo 6-8 orë',
+          '• Paracetamol 500-1000mg',
+          '• Gel anestezik dental (lokal)',
+          '• Gargara me ujë të kripur',
+          '⚠️ Këto janë vetëm PËRKOHSHME - duhet dentist!'
+        ],
+        diet: [
+          '✓ Ushqime të buta, të ngrohta',
+          '✓ Smoothies, jogurt',
+          '✗ Ëmbëlsira',
+          '✗ Ushqime shumë të nxehta/ftohta',
+          '✗ Ushqime të forta/të ashpra',
+          '✗ Pije acide'
+        ],
+        lifestyle: [
+          '• Gargara me ujë të kripur 3x/ditë',
+          '• Përdor kompresë të ftohtë 15 min',
+          '• Fli me kokë të ngritur',
+          '• Shmang anën që dhemb kur hani',
+          '🚨 REZERVO DENTIST sa më shpejt!'
+        ]
+      },
+      warning: {
+        urgent: [
+          '🚨 Ënjtje e faqes ose qafës',
+          '🚨 Dhimbje e padurueshme',
+          '🚨 Temperaturë',
+          '🚨 Vështirësi në të gëlltitur/frymëmarrje',
+          '🚨 Shije e keqe në gojë (infeksion)',
+          '⚠️ ÇDO dhimbje dhëmbi kërkon DENTIST!'
+        ]
+      },
+      followUp: 'Keni rezervuar dentist? Dhimbja është e tolerueshme me ilaçe?'
+    }
+  },
+  
+  emergencyGuidance: {
+    when: [
+      'Vështirësi në frymëmarrje ose marrje fryma',
+      'Dhimbje e fortë gjoksi',
+      'Dobësi e papritur në një anë të trupit',
+      'Të folur të paqartë ose konfuzion',
+      'Gjakderdhje që nuk ndalet',
+      'Dhimbje e fortë e papritur barku',
+      'Konvulsione',
+      'Humbje e vetëdijes'
+    ],
+    action: '📞 **TELEFONONI 127 MENJËHERË!**'
+  },
+  
+  healthTips: [
+    '💧 Pini të paktën 8 gota ujë në ditë për të mbajtur trupin të hidratuar.',
+    '🚶 30 minuta ecje çdo ditë përmirëson qarkullimin dhe shëndetin kardiovaskular.',
+    '😴 Flini 7-8 orë në natë për rikuperim optimal të trupit.',
+    '🥗 Hani të paktën 5 porcione fruta dhe perime në ditë.',
+    '🧘 Praktikoni ushtrime frymëmarrjeje të thella për të reduktuar stresin.',
+    '🚭 Shmangni duhanpirjen - asnjëherë nuk është vonë për ta lënë.',
+    '☀️ Merrni dritë dielli çdo ditë për vitaminën D (15-20 minuta).',
+    '🏋️ Ushtrimet e forcës 2-3 herë në javë mbrojnë kockat dhe muskujt.',
+    '🧼 Lani duart shpesh për të parandaluar infeksionet.',
+    '📱 Bëni pushime nga ekranet çdo 20 minuta për të mbrojtur sytë.',
+    '🥛 Konsumoni kalcium të mjaftueshëm për kocka të forta.',
+    '🎵 Dëgjoni muzikë relaksuese për të ulur presionin e gjakut.',
+    '🧠 Lexoni ose zgjidhni kryqfjalë për të mbajtur mendjen aktive.',
+    '👫 Kaloni kohë me të dashurit - ndërveprimet sociale janë jetike.',
+    '🍫 Kufizoni sheqerin - jo më shumë se 6 lugë çaji në ditë.'
+  ]
+};
+
+// Initialize patients from localStorage or use default data
+patients = JSON.parse(localStorage.getItem('patients')) || [
+  {
+    id: 'P001',
+    emer: 'Ardit',
+    mbiemer: 'Hoxha',
+    mosha: 45,
+    gjinia: 'Mashkull',
+    dhoma: '301A',
+    diagnosis: 'Pneumoni',
+    priority: 'high',
+    registeredDate: '2025-02-01T10:30:00',
+    notes: 'Pacient me histori të diabetit. Alergjik ndaj penicillinës.',
+    history: []
+  },
+  {
+    id: 'P002',
+    emer: 'Elsa',
+    mbiemer: 'Kola',
+    mosha: 32,
+    gjinia: 'Femër',
+    dhoma: '205B',
+    diagnosis: 'Operacion apendiksi',
+    priority: 'normal',
+    registeredDate: '2025-02-02T14:15:00',
+    notes: 'Post-operatore. Nuk ka alergjitë e njohura.',
+    history: []
+  },
+  {
+    id: 'P003',
+    emer: 'Gentian',
+    mbiemer: 'Muka',
+    mosha: 68,
+    gjinia: 'Mashkull',
+    dhoma: '102C',
+    diagnosis: 'Infarkt miokardi',
+    priority: 'critical',
+    registeredDate: '2025-02-03T08:45:00',
+    notes: 'Në monitorim intensiv. Familjarët janë informuar.',
+    history: []
+  }
+];
+
+// Load patients from localStorage
+function loadPatients() {
+  const savedPatients = localStorage.getItem('patients');
+  if (savedPatients) {
+    patients = JSON.parse(savedPatients);
+  }
+}
+
+// Save patients
+function savePatients() {
+  localStorage.setItem('patients', JSON.stringify(patients));
+}
+
+// Staff credentials
+const staffCredentials = {
+  username: 'admin',
+  password: 'admin123'
+};
+
+// Current state
+let currentUser = null;
+// Reset conversation state
+conversationHistory = [];
+lastSymptoms = [];
+askedQuestions = [];
+messageCount = 0;
+
+// ========== TAB SWITCHING ==========
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  
+  if (tab === 'patient') {
+    document.querySelectorAll('.tab')[0].classList.add('active');
+    document.getElementById('patientTab').classList.add('active');
+    loadPatientList();
+  } else {
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    document.getElementById('staffTab').classList.add('active');
+  }
+}
+
+// ========== PATIENT LOGIN ==========
+function loadPatientList() {
+  const list = document.getElementById('patientList');
+  list.innerHTML = '';
+  
+  patients.forEach(patient => {
+    const card = document.createElement('div');
+    card.className = 'patient-card';
+    card.innerHTML = `
+      <div class="patient-name">${patient.emer} ${patient.mbiemer}</div>
+      <div class="patient-diag">📋 ${patient.diagnosis}</div>
+      <div class="patient-date">🏥 Dhoma: ${patient.dhoma}</div>
+      <div class="patient-id">ID: ${patient.id}</div>
+    `;
+    card.onclick = () => loginAsPatient(patient);
+    list.appendChild(card);
+  });
+}
+
+function loginAsPatient(patient) {
+  currentUser = patient;
+  localStorage.setItem('activePatient', JSON.stringify(patient));
+  
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  
+  document.getElementById('patientInfo').textContent = `${patient.emer} ${patient.mbiemer} (${patient.id})`;
+  
+  loadProfile();
+  loadSymptomsList();
+  
+  setTimeout(() => {
+    addMessage(`👋 Përshëndetje ${patient.emer}!\n\n🤖 Unë jam VitaAI, asistenti juaj mjekësor personal i integruar në robotin e spitalit.\n\n💬 Si mund t'ju ndihmoj sot? Mund të më pyesni për çdo simptomë, shqetësim shëndetësor, ose pyetje që keni.\n\n📝 Gjithashtu mund të më pyesni rreth VitaAI dhe ekipit tonë krijues!`, 'vitaai', true);
+  }, 500);
+}
+
+// ========== STAFF LOGIN ==========
+function staffLogin(e) {
+  e.preventDefault();
+  
+  const username = document.getElementById('staffUsername').value;
+  const password = document.getElementById('staffPassword').value;
+  
+  if (username === staffCredentials.username && password === staffCredentials.password) {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('staffPanel').style.display = 'flex';
+    
+    document.getElementById('staffInfo').textContent = `Dr. ${username}`;
+    
+    loadDashboard();
+    loadPatientsTable();
+    loadRecords();
+  } else {
+    alert('❌ Kredencialet janë të gabuara!');
+  }
+}
+
+function staffLogout() {
+  if (confirm('Dëshironi të dilni nga paneli i stafit?')) {
+    location.reload();
+  }
+}
+
+// ========== STAFF SECTIONS ==========
+function showStaffSection(section) {
+  document.querySelectorAll('#staffPanel .section').forEach(s => s.classList.remove('active'));
+  
+  const sectionMap = {
+    'dashboard': 'dashboardSection',
+    'patients': 'patientsSection',
+    'register': 'registerSection',
+    'records': 'recordsSection'
+  };
+  
+  document.getElementById(sectionMap[section]).classList.add('active');
+  toggleStaffSidebar();
+  
+  if (section === 'dashboard') loadDashboard();
+  if (section === 'patients') loadPatientsTable();
+  if (section === 'records') loadRecords();
+}
+
+function toggleStaffSidebar() {
+  const sidebar = document.getElementById('staffSidebar');
+  const overlay = document.getElementById('staffSidebarOverlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('active');
+}
+
+// ========== DASHBOARD ==========
+function loadDashboard() {
+  const today = new Date().toISOString().split('T')[0];
+  const todayCount = patients.filter(p => p.registeredDate.startsWith(today)).length;
+  const criticalCount = patients.filter(p => p.priority === 'critical').length;
+  
+  document.getElementById('totalPatients').textContent = patients.length;
+  document.getElementById('todayPatients').textContent = todayCount;
+  document.getElementById('criticalPatients').textContent = criticalCount;
+  
+  const activityDiv = document.getElementById('recentActivity');
+  const recent = patients.slice(-5).reverse();
+  
+  activityDiv.innerHTML = recent.map(p => `
+    <div class="patient-card">
+      <div class="patient-name">${p.emer} ${p.mbiemer}</div>
+      <div class="patient-diag">📋 ${p.diagnosis}</div>
+      <div class="patient-date">📅 ${new Date(p.registeredDate).toLocaleString('sq-AL')}</div>
+    </div>
+  `).join('');
+}
+
+// ========== PATIENTS TABLE ==========
+function loadPatientsTable() {
+  const tbody = document.getElementById('patientsTableBody');
+  tbody.innerHTML = '';
+  
+  patients.forEach(p => {
+    const priorityBadge = {
+      'normal': 'badge-success',
+      'medium': 'badge-warning',
+      'high': 'badge-warning',
+      'critical': 'badge-danger'
+    }[p.priority];
+    
+    const row = tbody.insertRow();
+    row.className = 'patient-list-item';
+    row.innerHTML = `
+      <td>${p.id}</td>
+      <td>${p.emer} ${p.mbiemer}</td>
+      <td>${p.diagnosis}</td>
+      <td>${new Date(p.registeredDate).toLocaleDateString('sq-AL')}</td>
+      <td><span class="badge ${priorityBadge}">${p.priority.toUpperCase()}</span></td>
+      <td>
+        <button class="action-btn" onclick="viewPatientDetails('${p.id}')">👁️ Shiko</button>
+        <button class="action-btn btn-danger" onclick="deletePatient('${p.id}')">🗑️</button>
+      </td>
+    `;
+  });
+}
+
+function searchPatients() {
+  const query = document.getElementById('patientSearch').value.toLowerCase();
+  const rows = document.querySelectorAll('#patientsTableBody tr');
+  
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(query) ? '' : 'none';
+  });
+}
+
+function viewPatientDetails(id) {
+  const patient = patients.find(p => p.id === id);
+  if (!patient) return;
+  
+  const details = `
+📋 DETAJET E PACIENTIT
+
+ID: ${patient.id}
+Emri: ${patient.emer} ${patient.mbiemer}
+Mosha: ${patient.mosha} vjeç
+Gjinia: ${patient.gjinia}
+Dhoma: ${patient.dhoma}
+
+📊 Diagnoză: ${patient.diagnosis}
+🚨 Prioriteti: ${patient.priority.toUpperCase()}
+
+📅 Regjistruar: ${new Date(patient.registeredDate).toLocaleString('sq-AL')}
+
+📝 Shënime:
+${patient.notes || 'Asnjë shënim'}
+  `;
+  
+  alert(details);
+}
+
+function deletePatient(id) {
+  if (!confirm('⚠️ Jeni i sigurt që dëshironi të fshini këtë pacient?')) return;
+  
+  patients = patients.filter(p => p.id !== id);
+  savePatients();
+  loadPatientsTable();
+  loadDashboard();
+  alert('✅ Pacienti u fshi me sukses!');
+}
+
+// ========== REGISTER PATIENT ==========
+function registerNewPatient(e) {
+  e.preventDefault();
+  
+  const newPatient = {
+    id: 'P' + String(patients.length + 1).padStart(3, '0'),
+    emer: document.getElementById('newPatientName').value,
+    mbiemer: document.getElementById('newPatientSurname').value,
+    mosha: parseInt(document.getElementById('newPatientAge').value),
+    gjinia: document.getElementById('newPatientGender').value,
+    dhoma: document.getElementById('newPatientRoom').value,
+    diagnosis: document.getElementById('newPatientDiagnosis').value,
+    priority: document.getElementById('newPatientPriority').value,
+    registeredDate: new Date().toISOString(),
+    notes: document.getElementById('newPatientNotes').value,
+    history: []
+  };
+  
+  patients.push(newPatient);
+  savePatients();
+  
+  // Show success notification
+  showSuccessNotification(`✅ Pacienti ${newPatient.emer} ${newPatient.mbiemer} u regjistrua me sukses! ID: ${newPatient.id}`);
+  
+  e.target.reset();
+  loadDashboard();
+  loadPatientsTable();
+  loadPatientList(); // Update patient login list too
+  
+  // Auto-switch to patients section and highlight new patient
+  setTimeout(() => {
+    showStaffSection('patients');
+    setTimeout(() => {
+      const patientCards = document.querySelectorAll('.patient-list-item');
+      const lastCard = patientCards[patientCards.length - 1];
+      if (lastCard) {
+        lastCard.classList.add('newly-added');
+        lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+          lastCard.classList.remove('newly-added');
+        }, 1000);
+      }
+    }, 100);
+  }, 500);
+}
+
+// ========== RECORDS ==========
+function loadRecords() {
+  const div = document.getElementById('recordsList');
+  
+  if (patients.length === 0) {
+    div.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📂</div><p>Asnjë kartelë</p></div>';
+    return;
+  }
+  
+  div.innerHTML = patients.map(p => `
+    <div class="card">
+      <h3>${p.emer} ${p.mbiemer} (${p.id})</h3>
+      <p><strong>Diagnoză:</strong> ${p.diagnosis}</p>
+      <p><strong>Dhoma:</strong> ${p.dhoma} | <strong>Prioriteti:</strong> <span class="badge ${
+        p.priority === 'critical' ? 'badge-danger' : 
+        p.priority === 'high' ? 'badge-warning' : 'badge-success'
+      }">${p.priority.toUpperCase()}</span></p>
+      <p><strong>Regjistruar:</strong> ${new Date(p.registeredDate).toLocaleString('sq-AL')}</p>
+      <details>
+        <summary style="cursor:pointer;color:var(--accent);margin-top:1rem">📝 Shiko shënimet</summary>
+        <div style="margin-top:1rem;padding:1rem;background:rgba(0,0,0,0.2);border-radius:8px">
+          ${p.notes || 'Asnjë shënim'}
+        </div>
+      </details>
+      <button class="action-btn btn-danger" onclick="clearPatientHistory('${p.id}')" style="margin-top:1rem">🗑️ Pastro Historikun</button>
+    </div>
+  `).join('');
+}
+
+function searchRecords() {
+  const query = document.getElementById('recordSearch').value.toLowerCase();
+  const cards = document.querySelectorAll('#recordsList .card');
+  
+  cards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(query) ? '' : 'none';
+  });
+}
+
+function clearPatientHistory(id) {
+  if (!confirm('⚠️ Dëshironi të pastroni historikun e këtij pacienti?')) return;
+  
+  const patient = patients.find(p => p.id === id);
+  if (patient) {
+    patient.history = [];
+    savePatients();
+    alert('✅ Historiku u pastrua!');
+  }
+}
+
+// ========== PATIENT APP ==========
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.querySelector('.sidebar-overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('active');
+}
+
+function showSection(section) {
+  document.querySelectorAll('#app .section').forEach(s => s.classList.remove('active'));
+  
+  const sectionMap = {
+    'chat': 'chatSection',
+    'profile': 'profileSection',
+    'symptoms': 'symptomsSection',
+    'history': 'historySection'
+  };
+  
+  document.getElementById(sectionMap[section]).classList.add('active');
+  toggleSidebar();
+}
+
+function loadProfile() {
+  const patient = JSON.parse(localStorage.getItem('activePatient'));
+  const div = document.getElementById('profileDetails');
+  
+  div.innerHTML = `
+    <p><strong>🆔 ID Pacienti:</strong> ${patient.id}</p>
+    <p><strong>👤 Emri i Plotë:</strong> ${patient.emer} ${patient.mbiemer}</p>
+    <p><strong>🎂 Mosha:</strong> ${patient.mosha} vjeç</p>
+    <p><strong>⚧️ Gjinia:</strong> ${patient.gjinia}</p>
+    <p><strong>🏥 Dhoma:</strong> ${patient.dhoma}</p>
+    <p><strong>📋 Diagnoză:</strong> ${patient.diagnosis}</p>
+    <p><strong>📅 Regjistruar:</strong> ${new Date(patient.registeredDate).toLocaleString('sq-AL')}</p>
+    <p><strong>📝 Shënime:</strong><br>${patient.notes || 'Asnjë shënim'}</p>
+  `;
+}
+
+function loadSymptomsList() {
+  const div = document.getElementById('symptomsList');
+  
+  div.innerHTML = Object.keys(medicalKnowledge.symptoms).map(symptom => `
+    <button class="menu-item" onclick="showSymptomInfo('${symptom}')">
+      <span class="menu-item-icon">🩺</span>
+      <span>${symptom.charAt(0).toUpperCase() + symptom.slice(1)}</span>
+    </button>
+  `).join('');
+}
+
+function showSymptomInfo(symptom) {
+  const data = medicalKnowledge.symptoms[symptom];
+  const response = createDetailedResponse(symptom, '', data);
+  
+  showSection('chat');
+  addMessage(`Këtu janë informacionet për: ${symptom}`, 'user');
+  addMessage(formatResponse(response), 'vitaai', true);
+}
+
+// ========== CHAT FUNCTIONS ==========
+function scrollToBottom() {
+  const chatDiv = document.getElementById('chat');
+  chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+
+function addMessage(text, sender, isFormatted = false) {
+  const chatDiv = document.getElementById('chat');
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `message ${sender}`;
+  
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  
+  if (isFormatted) {
+    bubble.innerHTML = text;
+  } else {
+    const formatted = text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/__(.*?)__/g, '<em>$1</em>')
+      .replace(/\n/g, '<br>');
+    bubble.innerHTML = formatted;
+  }
+  
+  msgDiv.appendChild(bubble);
+  chatDiv.appendChild(msgDiv);
+  setTimeout(() => scrollToBottom(), 100);
+  return msgDiv;
+}
+
+function formatResponse(response) {
+  let formatted = response;
+  
+  formatted = formatted.replace(/^#{1,3}\s+(.+)$/gm, '<h4 style="margin:1rem 0 0.5rem;color:var(--accent)">$1</h4>');
+  formatted = formatted.replace(/^\s*[-•]\s+(.+)$/gm, '<li style="margin-left:1.5rem">$1</li>');
+  formatted = formatted.replace(/(<li.+<\/li>)/s, '<ul style="margin:0.5rem 0">$1</ul>');
+  formatted = formatted.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  formatted = formatted.replace(/__(.+?)__/g, '<em>$1</em>');
+  formatted = formatted.replace(/💊\s*\*\*(.+?)\*\*/g, '<div class="treatment-box"><strong>💊 $1</strong>');
+  formatted = formatted.replace(/🚨\s*\*\*(.+?)\*\*/g, '<div class="warning-box"><strong>🚨 $1</strong>');
+  formatted = formatted.replace(/ℹ️\s*\*\*(.+?)\*\*/g, '<div class="info-box"><strong>ℹ️ $1</strong>');
+  formatted = formatted.replace(/\n/g, '<br>');
+  
+  return formatted;
+}
+
+function analyzeAndRespond(userMessage) {
+  const msg = userMessage.toLowerCase();
+  const patient = JSON.parse(localStorage.getItem('activePatient'));
+  
+  let response = '';
+  let foundSymptom = null;
+  
+  // Check for VitaAI questions
+  const vitaAIKeywords = ['vitaai', 'vita ai', 'kush je', 'cfare eshte', 'çfarë është', 'kush te krijoi', 'kush të krijoi', 'krijues', 'zhvillues', 'rreth', 'robot'];
+  const asksAboutVitaAI = vitaAIKeywords.some(kw => msg.includes(kw));
+  
+  if (asksAboutVitaAI) {
+    const about = medicalKnowledge.aboutVitaAI;
+    return `🤖 **RRETH VitaAI**\n\n` +
+      `${about.purpose}\n\n` +
+      `🤖 **Roboti VitaAI:**\n${about.robot}\n\n` +
+      `💡 **Veçoritë:**\n${about.features}\n\n` +
+      `👥 **Ekipi Krijues:**\n` +
+      `VitaAI u krijua nga 5 nxënës të talentuar të **${about.creators.school}**:\n` +
+      `${about.creators.students.map(name => `• ${name}`).join('\n')}\n\n` +
+      `🏥 Si mund t'ju ndihmoj sot me shëndetin tuaj?`;
+  }
+  
+  // Check for emergencies
+  const emergencyKeywords = ['vështirësi në frymëmarrje', 'dhimbje gjoksi', 'konfuzion', 'gjak', 'nuk mund', 'shumë keq', 'emergjencë', 'urgjent'];
+  const isEmergency = emergencyKeywords.some(kw => msg.includes(kw));
+  
+  if (isEmergency) {
+    return `🚨 **URGJENCË E MUNDSHME!**\n\nDëgjoj simptoma që mund të jenë serioze. Ju rekomandoj:\n\n1. 📞 **Telefononi menjëherë 127** (Urgjenca)\n2. 🏥 **Ose shkoni në spitalin më të afërt**\n\n⏰ Kohëorë:\nNëse keni:\n${medicalKnowledge.emergencyGuidance.when.map(w => `• ${w}`).join('\n')}\n\n${medicalKnowledge.emergencyGuidance.action}\n\n💬 Ndërkohë, mund të më tregoni më shumë detaje.`;
+  }
+  
+  // Find specific symptom
+  for (let symptom in medicalKnowledge.symptoms) {
+    const data = medicalKnowledge.symptoms[symptom];
+    const found = data.keywords.some(keyword => msg.includes(keyword.toLowerCase()));
+    
+    if (found) {
+      foundSymptom = symptom;
+      lastSymptoms.push(symptom);
+      response = createDetailedResponse(symptom, msg, data);
+      return response;
+    }
+  }
+  
+  // Questions
+  if (msg.includes('?')) {
+    return handleQuestion(msg);
+  }
+  
+  // Greetings
+  if (msg.match(/fal(eminderit|imderit)|mir(ë|e)|përsh(ëndetje|endetje)|shëndet|tungjat/)) {
+    const tips = medicalKnowledge.healthTips;
+    const randomTip = tips[Math.floor(Math.random() * tips.length)];
+    return `😊 Gjithmonë në shërbimin tuaj!\n\n💡 **Këshillë e ditës:**\n${randomTip}\n\n❓ A ka diçka tjetër që dëshironi të dini?`;
+  }
+  
+  // Default
+  return `Kuptoj. Për t'ju ndihmuar më mirë, mund të më tregoni:\n\n` +
+    `• Cilat simptoma keni saktësisht?\n` +
+    `• Prej sa kohësh?\n` +
+    `• Sa të forta janë (shkallë 1-10)?\n\n` +
+    `📝 Mund të pyes për:\n` +
+    `${Object.keys(medicalKnowledge.symptoms).map(s => `• ${s.charAt(0).toUpperCase() + s.slice(1)}`).join('\n')}\n` +
+    `• Çdo simptomë tjetër`;
+}
+
+function createDetailedResponse(symptom, userMsg, data) {
+  let response = ``;
+  
+  const emoji = {
+    'temperaturë': '🌡️',
+    'dhimbje koke': '🤕',
+    'dhimbje barku': '🤢',
+    'grip': '🤧',
+    'kollë': '😷',
+    'diarre': '🚽',
+    'dhimbje fyti': '😫',
+    'dhimbje dhëmbësh': '🦷'
+  };
+  
+  response += `${emoji[symptom] || '🏥'} **${symptom.toUpperCase()}**\n\n`;
+  
+  const questionKey = `asked_${symptom}`;
+  if (!askedQuestions.includes(questionKey) && data.questions) {
+    askedQuestions.push(questionKey);
+    const randomQ = data.questions[Math.floor(Math.random() * data.questions.length)];
+    response += `❓ ${randomQ}\n\n`;
+  }
+  
+  if (data.treatment && data.treatment.immediate) {
+    response += `💊 **TRAJTIM I MENJËHERSHËM:**\n\n`;
+    data.treatment.immediate.forEach(item => {
+      response += `${item}\n`;
+    });
+    response += `\n`;
+  }
+  
+  if (data.treatment && data.treatment.diet) {
+    response += `🍽️ **DIETA & USHQIMI:**\n\n`;
+    data.treatment.diet.forEach(item => {
+      response += `${item}\n`;
+    });
+    response += `\n`;
+  }
+  
+  if (data.treatment && data.treatment.medications) {
+    response += `💊 **ILAÇE:**\n\n`;
+    data.treatment.medications.forEach(item => {
+      response += `${item}\n`;
+    });
+    response += `\n`;
+  }
+  
+  if (data.treatment && data.treatment.lifestyle) {
+    response += `🏠 **KËSHILLA PËR SHTËPI:**\n\n`;
+    data.treatment.lifestyle.forEach(item => {
+      response += `${item}\n`;
+    });
+    response += `\n`;
+  }
+  
+  if (data.warning && data.warning.urgent) {
+    response += `⚠️ **KUJDES - SHKONI TEK MJEKU NËS:**\n\n`;
+    data.warning.urgent.forEach(item => {
+      response += `${item}\n`;
+    });
+    response += `\n`;
+  }
+  
+  if (data.followUp) {
+    response += `\n💬 ${data.followUp}`;
+  }
+  
+  return response;
+}
+
+function handleQuestion(msg) {
+  if (msg.includes('sa ujë')) {
+    return `💧 **UDHËZIME PËR UJË:**\n\n` +
+      `📏 **Sasia e nevojshme:**\n` +
+      `• Të rritur: 2-3 litra (8-12 gota) në ditë\n` +
+      `• Varësisht nga pesha, aktiviteti, koha\n\n` +
+      `🏃 **Më shumë ujë nëse:**\n` +
+      `• Bëni ushtrime\n• Është verë/vapë\n• Keni temperaturë ose diarre\n• Jeni shtatzënë/gjymë\n\n` +
+      `✅ **Shenja të hidratimit të mirë:**\n` +
+      `• Urinë e lehtë, gati të pakulur\n• Energji e mirë\n• Lëkurë elastike\n\n` +
+      `⚠️ **Shenja të dehidratimit:**\n` +
+      `• Urinë e errët\n• Gojë e thatë\n• Marramendje\n• Lodhje`;
+  }
+  
+  if (msg.includes('si të') || msg.includes('çfarë të')) {
+    return `Më tregoni më shumë për situatën tuaj që të mund t'ju ndihmoj me këshilla specifike.\n\n` +
+      `Çfarë simptome keni? Ose çfarë ju shqetëson?`;
+  }
+  
+  return `Më vjen mirë që pyesni! Për t'ju dhënë përgjigjen më të mirë, mund të më tregoni:\n\n` +
+    `• Më shumë detaje për pyetjen tuaj\n` +
+    `• Çfarë simptomash keni (nëse ka)\n` +
+    `• Çfarë situate po përjetoni`;
+}
+
+function saveToHistory(message) {
+  const historyDiv = document.getElementById('history');
+  const item = document.createElement('div');
+  item.className = 'history-item';
+  item.textContent = message.substring(0, 50) + '...';
+  historyDiv.insertBefore(item, historyDiv.firstChild);
+  
+  while (historyDiv.children.length > 10) {
+    historyDiv.removeChild(historyDiv.lastChild);
+  }
+}
+
+function clearHistory() {
+  if (confirm('Dëshironi të pastroni historikun?')) {
+    document.getElementById('chat').innerHTML = '';
+    document.getElementById('history').innerHTML = '';
+    conversationHistory = [];
+    lastSymptoms = [];
+    askedQuestions = [];
+    messageCount = 0;
+    
+    const patient = JSON.parse(localStorage.getItem('activePatient'));
+    setTimeout(() => {
+      addMessage(`🔄 Historiku u pastrua.\n\n👋 Përshëndetje ${patient.emer}! Si mund t'ju ndihmoj?`, 'vitaai');
+    }, 300);
+  }
+}
+
+function logout() {
+  if (confirm('Dëshironi të dilni?')) {
+    location.reload();
+  }
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  const sendBtn = document.getElementById('sendBtn');
+  
+  if (!text) return;
+  
+  addMessage(text, 'user');
+  saveToHistory(text);
+  conversationHistory.push({ role: 'user', text });
+  
+  input.value = '';
+  input.style.height = 'auto';
+  sendBtn.disabled = true;
+  sendBtn.textContent = '⏳ Duke menduar...';
+  
+  const thinkingMsg = addMessage('Duke analizuar simptomat tuaja...', 'vitaai thinking');
+  
+  setTimeout(() => {
+    thinkingMsg.remove();
+    
+    const aiResponse = analyzeAndRespond(text);
+    
+    addMessage(formatResponse(aiResponse), 'vitaai', true);
+    conversationHistory.push({ role: 'ai', text: aiResponse });
+    
+    sendBtn.disabled = false;
+    sendBtn.textContent = '📤 Dërgo';
+    
+    messageCount++;
+    
+    if (messageCount % 5 === 0) {
+      setTimeout(() => {
+        const tip = medicalKnowledge.healthTips[Math.floor(Math.random() * medicalKnowledge.healthTips.length)];
+        addMessage(`💡 **Këshillë shëndeti:**\n\n${tip}`, 'vitaai', true);
+      }, 2000);
+    }
+  }, 1500 + Math.random() * 1000);
+}
+
+// Auto-resize textarea
+document.addEventListener('DOMContentLoaded', () => {
+  // Load patients from localStorage on page load
+  loadPatients();
+  // Show patients in login screen
+  loadPatientList();
+  
+  const textarea = document.getElementById('userInput');
+  if (textarea) {
+    textarea.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+    
+    textarea.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
